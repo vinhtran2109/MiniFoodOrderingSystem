@@ -12,16 +12,22 @@ const Cart = () => {
     if (!user) return navigate('/login');
     try {
       const orderResp = await orderApi.post('/orders', {
-        userId: user.id,
-        items: cart.map(i => ({ foodId: i.id, quantity: i.quantity })),
+        userId: String(user.id),
+        items: cart.map(i => ({ foodId: String(i.id), quantity: Number(i.quantity) })),
         // totalPrice: total,
       });
-      await paymentApi.post('/payments', { orderId: orderResp.data.id, amount: total });
+      await paymentApi.post('/payments', {
+        orderId: Number(orderResp.data.id),
+        userId: Number(user.id),
+        amount: total,
+        paymentMethod: 'CASH',
+      });
       showNotification('Success!');
       clearCart();
       navigate('/orders');
     } catch (err) {
-      showNotification('Order failed', 'error');
+      const message = err?.response?.data?.message || err?.response?.data?.error || 'Order failed';
+      showNotification(message, 'error');
     }
   };
 
